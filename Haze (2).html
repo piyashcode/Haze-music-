@@ -572,11 +572,12 @@ async function load(id,go){
   curUrl=URL.createObjectURL(f);au.src=curUrl;au.playbackRate=S.rate;au.loop=S.repeat===2;
   if(go){au.play().catch(()=>{});s.plays++;s.last=Date.now();dbPut('songs',s)}
   syncPlayer();
+  if(s.video)openFull();
 }
 function playSong(id,list){
   if(list&&list.length)S.queue=list.slice();
   if(!S.queue.includes(id))S.queue.push(id);
-  S.qi=S.queue.indexOf(id);S.hist=[];load(id,true);if(byId(id)?.video)openFull();
+  S.qi=S.queue.indexOf(id);S.hist=[];load(id,true);
 }
 function playList(ids,shuf){
   if(!ids.length)return;
@@ -605,22 +606,21 @@ au.addEventListener('timeupdate',()=>{
   $('#dCur').textContent=$('#fCur').textContent=fmt(au.currentTime);
 });
 const setP=el=>el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');
-let bgP,bgOn=false,bgT=null;
+let bgP,bgOn=false,bgT=null,bgTitle='';
 function bgSync(){
-  try{
-    if(bgP===undefined)bgP=null;
-    const C=window.Capacitor;
-    if(!bgP&&C&&C.isNativePlatform&&C.isNativePlatform())bgP=C.Plugins?.HazeBackground||C.registerPlugin?.('HazeBackground')||null;
-    if(!bgP)return;
-    const t=curSong()?.title||'Haze';
-    if(!au.paused){
-      clearTimeout(bgT);
-      if(!bgOn){bgOn=true;bgP.start({title:t}).catch(()=>{bgOn=false})}else bgP.update({title:t}).catch(()=>{});
-    }else if(bgOn){
-      clearTimeout(bgT);
-      bgT=setTimeout(()=>{if(au.paused){bgOn=false;bgP.stop().catch(()=>{})}},120000);
+  const C=window.Capacitor;
+  if(!bgP&&C?.isNativePlatform?.())bgP=C.Plugins?.BackgroundMedia||C.registerPlugin?.('BackgroundMedia')||null;
+  if(!bgP)return;
+  const s=curSong(),title=s?.title||'Haze',artist=s?.artist||'',key=title+'\n'+artist;
+  if(!au.paused){
+    if(!bgOn||bgTitle!==key){
+      bgOn=true;bgTitle=key;
+      bgP.play({title,artist}).catch(e=>{bgOn=false;bgTitle='';console.error('Background playback service failed to start',e)});
     }
-  }catch(e){}
+  }else if(bgOn){
+    bgOn=false;bgTitle='';
+    bgP.pause().catch(e=>console.error('Background playback service failed to pause',e));
+  }
 }
 function setPlaying(p){
   bgSync();

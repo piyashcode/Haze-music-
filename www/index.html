@@ -585,7 +585,16 @@ function prev(){
 }
 const toggle=()=>{if(!S.queue.length){if(S.songs.length)playList([...S.songs].sort(byTitle).map(s=>s.id));return}au.paused?au.play().catch(()=>{}):au.pause()};
 au.addEventListener('ended',()=>next(true));
-au.addEventListener('play',()=>setPlaying(true));au.addEventListener('pause',()=>setPlaying(false));
+function updateBackgroundMedia(playing){
+  const plugin=window.Capacitor?.Plugins?.BackgroundMedia;
+  if(!plugin)return;
+  const s=curSong();
+  const method=playing?'play':'pause';
+  plugin[method]({title:s?.title||'Haze',artist:s?.artist||''})
+    .catch(e=>console.error('Background media service update failed',e));
+}
+au.addEventListener('play',()=>{setPlaying(true);updateBackgroundMedia(true)});
+au.addEventListener('pause',()=>{setPlaying(false);updateBackgroundMedia(false)});
 au.addEventListener('error',()=>{if(au.src&&curUrl)toast('Could not play this file.')});
 let seeking=false;
 au.addEventListener('timeupdate',()=>{

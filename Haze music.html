@@ -160,10 +160,10 @@ dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-ba
   body{padding-left:0;padding-right:0}
   .side{display:none}
   .main{padding:10px 0 190px}
-  .tabs{display:flex;position:fixed;z-index:21;left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));gap:2px}
+  .tabs{display:flex;position:fixed;z-index:21;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);border-radius:24px 24px 0 0;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));gap:2px}
   .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:6px 0;border-radius:12px;min-width:0}
   .tabs button.on{color:var(--accent)}
-  #dock{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));height:64px;padding:0 8px 0 8px;gap:6px}
+  #dock{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));height:64px;padding:0 8px 0 8px;gap:6px}
   #dock::after{display:block}
   .dmeta{flex:1}
   .dseek,.dvol,.dctl .pv,.dctl .sh{display:none}
